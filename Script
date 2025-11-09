@@ -1,0 +1,728 @@
+PRACTICAL 2A
+Design and develop SQL DDL statements which demonstrate the use of SQL objects such as Table, View, Index, Sequence, Synonym, and different constraints.
+CREATE DATABASE student;
+USE student;
+
+CREATE TABLE student(
+  stu_id INT PRIMARY KEY,
+  stu_name VARCHAR(20) NOT NULL,
+  stu_address VARCHAR(20),
+  stu_department VARCHAR(20)
+);
+
+DESC student;
+
+INSERT INTO student(stu_id, stu_name, stu_address, stu_department)
+VALUES
+(1,'pranali','indapur','co'),
+(2,'shraddha','mumbai','co'),
+(3,'aarya','pune','co'),
+(4,'rutuja','baramati','co'),
+(5,'gauri','malegav','co'),
+(6,'isha','pandare','co'),
+(7,'sakshi','nira','co'),
+(8,'punam','lonand','co'),
+(9,'pratik','someshwar','e&tc'),
+(10,'shubham','bhigwan','e&tc'),
+(11,'omkar','rashin','e&tc');
+
+SELECT * FROM student;
+
+ALTER TABLE student ADD stu_dob DATE;
+DESC student;
+
+ALTER TABLE student DROP COLUMN stu_dob;
+ALTER TABLE student RENAME TO student_data;
+
+SHOW TABLES;
+SELECT * FROM student_data;
+
+CREATE VIEW v1 AS
+SELECT stu_id, stu_name, stu_address
+FROM student_data;
+
+SELECT * FROM v1;
+
+UPDATE v1 SET stu_id = 12 WHERE stu_name = 'omkar';
+SELECT * FROM student_data;
+
+CREATE INDEX ind1 ON student_data(stu_id);
+SHOW INDEX FROM student_data;
+DROP INDEX ind1 ON student_data;
+
+CREATE UNIQUE INDEX ind2 ON student_data(stu_name);
+SHOW INDEX FROM student_data;
+
+CREATE TABLE te(
+  roll_no INT AUTO_INCREMENT,
+  name VARCHAR(10),
+  PRIMARY KEY(roll_no)
+);
+
+ALTER TABLE te AUTO_INCREMENT = 1;
+
+INSERT INTO te(name)
+VALUES ('aditi'), ('rewati'), ('riddhi');
+
+SELECT * FROM te;
+
+****************************************************************************************************************************************************
+PRACTICAL 2B
+Design atleast 10 queries for suitable database application using SQL DML statements insert, update, select and delete with operations, function and set operator.
+CREATE DATABASE library;
+USE library;
+
+CREATE TABLE lib(
+  id INT,
+  name VARCHAR(20),
+  purpose VARCHAR(20)
+);
+
+ALTER TABLE lib ADD PRIMARY KEY(id);
+DESC lib;
+
+INSERT INTO lib(id,name,purpose) VALUES
+(1,'sneha','book'),
+(2,'pranali','internet'),
+(3,'komal','bookreturn'),
+(4,'yaashita','bookreading'),
+(5,'kartik','cardissue'),
+(6,'yash','bookissue'),
+(7,'tony','writing');
+
+SELECT * FROM lib;
+
+ALTER TABLE lib ADD class VARCHAR(20);
+SELECT * FROM lib;
+
+UPDATE lib SET class='TE' WHERE id=1;
+UPDATE lib SET class='TE' WHERE id=2;
+UPDATE lib SET class='BE' WHERE id=3;
+UPDATE lib SET class='BE' WHERE id=4;
+UPDATE lib SET class='SE' WHERE id=5;
+UPDATE lib SET class='SE' WHERE id=6;
+UPDATE lib SET class='FE' WHERE id=7;
+
+SELECT * FROM lib;
+
+SELECT * FROM lib WHERE id<4;
+SELECT * FROM lib WHERE id IN(1,3);
+SELECT DISTINCT(class) FROM lib;
+SELECT * FROM lib ORDER BY name;
+
+DELETE FROM lib WHERE id=4;
+SELECT * FROM lib;
+
+ALTER TABLE lib ADD bookname VARCHAR(20);
+SELECT * FROM lib;
+
+UPDATE lib SET bookname='TOC' WHERE id=1;
+UPDATE lib SET bookname='DBMS' WHERE id=2;
+UPDATE lib SET bookname='RDBMS' WHERE id=3;
+UPDATE lib SET bookname='NIS' WHERE id=5;
+UPDATE lib SET bookname='CPP' WHERE id=6;
+UPDATE lib SET bookname='M3' WHERE id=7;
+
+SELECT * FROM lib;
+
+SELECT * FROM lib WHERE id BETWEEN 1 AND 4;
+SELECT * FROM lib WHERE id NOT BETWEEN 1 AND 4;
+
+SELECT MIN(id) FROM lib;
+SELECT SUM(id) FROM lib;
+SELECT COUNT(name) FROM lib;
+
+CREATE TABLE college(
+  id INT,
+  name VARCHAR(20),
+  class VARCHAR(20)
+);
+
+INSERT INTO college(id,name,class) VALUES
+(8,'pranali','TE'),
+(9,'shraddha','TE'),
+(10,'rutuja','TE');
+
+SELECT * FROM college;
+
+SELECT class FROM college UNION SELECT class FROM lib;
+SELECT class FROM college UNION ALL SELECT class FROM lib;
+SELECT name FROM college UNION ALL SELECT name FROM lib;
+
+****************************************************************************************************************************************************
+
+PRACTICAL 3
+Design atleast ten sql queries for suitable database application using SQL DML statements: All types of join,subquerys and view.
+CREATE DATABASE stud1;
+USE stud1;
+
+CREATE TABLE school(
+  stud_id INT(10) PRIMARY KEY,
+  name VARCHAR(20),
+  per INT(10)
+);
+
+INSERT INTO school(stud_id,name,per) VALUES
+(1,'jhon',70),
+(2,'sam',80),
+(3,'karen',76),
+(4,'adam',85);
+
+SELECT * FROM school;
+
+CREATE TABLE college(
+  stud_id INT(10),
+  name VARCHAR(20),
+  dept VARCHAR(10),
+  class VARCHAR(15)
+);
+
+INSERT INTO college(stud_id,name,dept,class) VALUES
+(1,'monali','comp','SE'),
+(2,'nita','mech','TE'),
+(3,'sonali','comp','TE'),
+(4,'geeta','civil','BE');
+
+SELECT * FROM college;
+
+CREATE VIEW v1 AS
+SELECT s.stud_id, s.name, c.dept
+FROM school s, college c
+WHERE s.stud_id = c.stud_id;
+
+SELECT * FROM v1;
+
+SELECT s.stud_id, s.name, c.class
+FROM school s
+INNER JOIN college c ON s.stud_id = c.stud_id;
+
+INSERT INTO school(stud_id,name,per) VALUES (5,'abc',90);
+SELECT * FROM school;
+
+SELECT s.stud_id, s.name, s.per, c.dept, c.class
+FROM school s
+LEFT JOIN college c ON s.stud_id = c.stud_id;
+
+INSERT INTO college(stud_id,name,dept,class) VALUES
+(8,'pra','comp','TE'),
+(7,'vpp','mech','SE');
+
+SELECT * FROM college;
+
+SELECT s.stud_id, s.name, s.per, c.dept, c.class
+FROM school s
+RIGHT JOIN college c ON s.stud_id = c.stud_id;
+
+SELECT s.stud_id, s.name, s.per, c.dept, c.class
+FROM school s
+INNER JOIN college c ON s.stud_id = c.stud_id;
+
+SELECT s.stud_id, s.name, s.per
+FROM school s
+WHERE s.per > (SELECT AVG(per) FROM school);
+
+SELECT name, per
+FROM school
+WHERE per = (SELECT MAX(per) FROM school);
+
+CREATE VIEW v2 AS
+SELECT s.name, s.per, c.class
+FROM school s
+JOIN college c ON s.stud_id = c.stud_id;
+
+SELECT * FROM v2;
+
+****************************************************************************************************************************************************
+
+PRACTICAL 4 (Proper syllabus statement)
+Unnamed PL/SQL code block: Use of Control structure and Exception handling is
+mandatory.
+Suggested Problem statement:
+Consider Tables:
+1. Borrower(Roll_no, Name, DateofIssue, NameofBook, Status)
+2. Fine(Roll_no,Date,Amt)
+ Accept Roll_no and NameofBook from user.
+ Check the number of days (from date of issue).
+ If days are between 15 to 30 then fine amount will be Rs 5per day.
+ If no. of days>30, per day fine will be Rs 50 per day and for days less than 30, Rs. 5 per
+day.
+ After submitting the book, status will change from I to R.
+ If condition of fine is true, then details will be stored into fine table.
+ Also handles the exception by named exception handler or user define exception handler.
+CONNECT system;
+
+CREATE TABLE borrower(
+  roll_no NUMBER(5),
+  name VARCHAR2(20),
+  date_of_issue DATE,
+  name_of_book VARCHAR2(20),
+  status CHAR(1)
+);
+
+INSERT INTO borrower VALUES(1, 'Amy', '10-OCT-25', 'DBMS', 'I');
+INSERT INTO borrower VALUES(2, 'Jack', '12-OCT-25', 'CN', 'I');
+INSERT INTO borrower VALUES(3, 'Mira', '01-OCT-25', 'SE', 'R');
+INSERT INTO borrower VALUES(4, 'Tina', '15-OCT-25', 'TOC', 'I');
+
+CREATE TABLE fine(
+  roll_no NUMBER(5),
+  date_of_return DATE,
+  amt NUMBER(10)
+);
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+  rno borrower.roll_no%TYPE := &roll_no;
+  bname borrower.name_of_book%TYPE := '&name_of_book';
+  issue_date DATE;
+  days_diff NUMBER(5);
+  fine_amt NUMBER(10) := 0;
+  invalid_status EXCEPTION;
+BEGIN
+  SELECT date_of_issue INTO issue_date 
+  FROM borrower 
+  WHERE roll_no = rno AND name_of_book = bname;
+
+  SELECT TRUNC(SYSDATE - issue_date) INTO days_diff FROM dual;
+
+  IF days_diff < 15 THEN
+    fine_amt := days_diff * 5;
+  ELSIF days_diff BETWEEN 15 AND 30 THEN
+    fine_amt := days_diff * 5;
+  ELSE
+    fine_amt := days_diff * 50;
+  END IF;
+
+  UPDATE borrower SET status = 'R' WHERE roll_no = rno;
+
+  IF fine_amt > 0 THEN
+    INSERT INTO fine VALUES(rno, SYSDATE, fine_amt);
+  ELSE
+    RAISE invalid_status;
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Fine amount = Rs. ' || fine_amt);
+  DBMS_OUTPUT.PUT_LINE('Record updated successfully.');
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('No matching record found.');
+  WHEN invalid_status THEN
+    DBMS_OUTPUT.PUT_LINE('Book returned within allowed days. No fine.');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Unexpected error: ' || SQLERRM);
+END;
+/
+
+****************************************************************************************************************************************************
+PRACTICAL 4 (Mam gave in practical session)
+CONNECT system;
+
+CREATE TABLE student(
+  roll_no NUMBER(5),
+  name VARCHAR2(10),
+  date_of_issue DATE,
+  name_of_book VARCHAR2(10),
+  status VARCHAR2(10)
+);
+
+INSERT INTO student VALUES(1,'amy','22-JUL-19','java','returned');
+INSERT INTO student VALUES(2,'jackie','23-JUL-19','dbms','returned');
+INSERT INTO student VALUES(3,'belly','24-JUL-19','cns','returned');
+INSERT INTO student VALUES(4,'tina','25-JUL-19','toc','notreturn');
+INSERT INTO student VALUES(5,'brie','26-JUL-19','mad','borrow');
+
+SELECT * FROM student;
+
+CREATE TABLE fine2(
+  roll_no NUMBER(10),
+  date_of_return DATE,
+  amount NUMBER(10)
+);
+
+INSERT INTO fine2 VALUES(1,'25-JUL-19',50);
+INSERT INTO fine2 VALUES(2,'27-JUL-19',70);
+
+SELECT * FROM fine2;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+  rno NUMBER(3) := &roll_no;
+  bname VARCHAR2(10) := '&name_of_book';
+  no_day NUMBER(10);
+  issue_date DATE;
+  fine2amt NUMBER(10);
+BEGIN
+  SELECT date_of_issue INTO issue_date FROM student WHERE roll_no = rno;
+  SELECT TRUNC(SYSDATE - issue_date) INTO no_day FROM dual;
+
+  IF (no_day >= 15 AND no_day <= 30) THEN
+    fine2amt := no_day * 5;
+  ELSIF (no_day > 30) THEN
+    fine2amt := no_day * 50;
+  ELSE
+    fine2amt := 0;
+  END IF;
+
+  UPDATE student SET status = 'return' WHERE roll_no = rno;
+
+  IF fine2amt > 0 THEN
+    INSERT INTO fine2 VALUES(rno, SYSDATE, fine2amt);
+  END IF;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Record not found');
+END;
+/
+
+****************************************************************************************************************************************************
+
+PRACTICAL 5
+Named PL/SQL Block: PL/SQL Stored Procedure and Stored Function.
+Write a Stored Procedure namely proc_Grade for the categorization of student. If marks scoredby
+students in examination is <=1500 and marks>=990 then student will be placed in distinction
+category if marks scored are between 989 and 900 category is first class, if marks 899 and 825
+category is Higher Second Class.
+Write a PL/SQL block to use procedure created with above requirement.
+Stud_Marks(name, total_marks) Result(Roll,Name, Class)
+CONNECT system;
+
+CREATE TABLE studmarks(
+  name VARCHAR2(20),
+  total_marks NUMBER(5)
+);
+
+CREATE TABLE result(
+  roll_no NUMBER(10),
+  name VARCHAR2(20),
+  class VARCHAR2(30)
+);
+
+CREATE OR REPLACE PROCEDURE proc_grade(
+  rno NUMBER,
+  sname VARCHAR2,
+  marks NUMBER
+)
+IS
+  grade VARCHAR2(30);
+BEGIN
+  IF marks <= 1500 AND marks >= 990 THEN
+    grade := 'Distinction';
+  ELSIF marks <= 989 AND marks >= 900 THEN
+    grade := 'First Class';
+  ELSIF marks <= 899 AND marks >= 825 THEN
+    grade := 'Higher Second Class';
+  ELSE
+    grade := 'Fail';
+  END IF;
+
+  INSERT INTO studmarks VALUES(sname, marks);
+  INSERT INTO result VALUES(rno, sname, grade);
+END;
+/
+
+EXEC proc_grade(1, 'Charlie', 1000);
+EXEC proc_grade(2, 'Tony', 850);
+EXEC proc_grade(3, 'Bob', 970);
+EXEC proc_grade(4, 'Nina', 1200);
+
+SELECT * FROM studmarks;
+SELECT * FROM result;
+
+****************************************************************************************************************************************************
+
+PRACTICAL 6
+Cursors: (All types: Implicit, Explicit, Cursor FOR Loop, Parameterized Cursor)
+Write a PL/SQL block of code using parameterized Cursor that will merge the data availablein
+the newly created table N_RollCall with the data available in the table O_RollCall. If the data in
+the first table already exist in the second table then that data should be skipped.
+CONNECT system;
+
+CREATE TABLE old_book(
+  id NUMBER(5),
+  name VARCHAR2(20)
+);
+
+INSERT INTO old_book VALUES(101, 'TOC');
+INSERT INTO old_book VALUES(102, 'PPL');
+
+SELECT * FROM old_book;
+
+CREATE TABLE new_book(
+  id NUMBER(5),
+  name VARCHAR2(20)
+);
+
+INSERT INTO new_book VALUES(103, 'M3');
+INSERT INTO new_book VALUES(101, 'TOC');
+
+SELECT * FROM new_book;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+  CURSOR c_merge(p_id NUMBER) IS
+    SELECT id, name FROM old_book WHERE id = p_id;
+
+  v_id old_book.id%TYPE;
+  v_name old_book.name%TYPE;
+  v_exists NUMBER;
+BEGIN
+  FOR rec IN (SELECT * FROM old_book) LOOP
+    SELECT COUNT(*) INTO v_exists FROM new_book WHERE id = rec.id;
+    IF v_exists = 0 THEN
+      INSERT INTO new_book VALUES(rec.id, rec.name);
+    END IF;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Data merged successfully.');
+END;
+/
+
+SELECT * FROM new_book;
+
+****************************************************************************************************************************************************
+
+PRACTICAL 7
+Database Trigger (All Types: Row level and Statement level triggers, Before and After
+Triggers).
+Write a database trigger on Library table. The System should keep track of the records that are
+being updated or deleted. The old value of updated or deleted records should be added in
+Library_Audit table.
+CONNECT system;
+
+CREATE TABLE lib1(
+  bno NUMBER(10),
+  bname VARCHAR2(20),
+  author VARCHAR2(20),
+  allowed_days NUMBER(10)
+);
+
+INSERT INTO lib1 VALUES (1, 'JAVA', 'Shilimkar', 10);
+INSERT INTO lib1 VALUES (2, 'TOC', 'Mr.Mohite', 15);
+INSERT INTO lib1 VALUES (3, 'DBMS', 'Mr.Dhumal', 12);
+
+SELECT * FROM lib1;
+
+CREATE TABLE lib1_audit(
+  bno NUMBER(10),
+  old_allowed_days NUMBER(10),
+  new_allowed_days NUMBER(10)
+);
+
+CREATE OR REPLACE TRIGGER trg1
+BEFORE UPDATE OR DELETE ON lib1
+FOR EACH ROW
+BEGIN
+  IF UPDATING THEN
+    INSERT INTO lib1_audit VALUES(:OLD.bno, :OLD.allowed_days, :NEW.allowed_days);
+  ELSIF DELETING THEN
+    INSERT INTO lib1_audit VALUES(:OLD.bno, :OLD.allowed_days, NULL);
+  END IF;
+END;
+/
+
+UPDATE lib1 SET allowed_days = 13 WHERE bno = 1;
+
+SELECT * FROM lib1;
+SELECT * FROM lib1_audit;
+
+DELETE FROM lib1 WHERE bno = 2;
+
+SELECT * FROM lib1;
+SELECT * FROM lib1_audit;
+
+****************************************************************************************************************************************************
+
+PRACTICAL 8
+Database Connectivity:
+Write a program to implement MySQL/Oracle database connectivity with any front end
+language to implement Database navigation operations (add, delete, edit etc.)
+from pymongo import MongoClient
+
+# Step 1: Connect to MongoDB
+client = MongoClient("mongodb://localhost:27017/")
+print("Connection Successful")
+
+# Step 2: Create / Access database
+db = client["library_db"]
+
+# Step 3: Create / Access collection
+collection = db["books"]
+
+# Step 4: Insert documents (Add)
+book1 = {"book_id": 1, "book_name": "DBMS Concepts", "author": "Korth"}
+book2 = {"book_id": 2, "book_name": "Let Us C", "author": "Yashwant Kanetkar"}
+collection.insert_many([book1, book2])
+print("Records Inserted Successfully")
+
+# Step 5: Display all records
+print("\nAll Books in Database:")
+for book in collection.find():
+    print(book)
+
+# Step 6: Update record
+collection.update_one({"book_id": 1}, {"$set": {"author": "Silberschatz"}})
+print("\nRecord Updated Successfully")
+
+# Step 7: Delete record
+collection.delete_one({"book_id": 2})
+print("Record Deleted Successfully")
+
+# Step 8: Final display
+print("\nFinal Books Collection:")
+for book in collection.find():
+    print(book)
+
+client.close()
+print("\nConnection Closed")
+
+****************************************************************************************************************************************************
+
+PRACTICAL 9
+Design and Develop MongoDB Queries using CRUD operations. (Use CRUD operations,
+SAVE method, logical operators etc.).
+use database
+
+db.createCollection("employee")
+
+db.employee.insert({emp_id:101, name:"Sam", job:"HR", salary:100000})
+db.employee.insert({emp_id:102, name:"Jack", job:"Manager", salary:200000})
+db.employee.insert({emp_id:103, name:"Maxxy", job:"Developer", salary:300000})
+db.employee.insert({emp_id:104, name:"Arina", job:"Tester", salary:400000})
+
+db.employee.find().pretty()
+
+db.employee.update(
+  {emp_id:102},
+  {$set:{name:"William", job:"Senior Manager"}}
+)
+
+db.employee.remove({emp_id:104})
+
+db.employee.find({$or:[{emp_id:103},{name:"Maxxy"}]}).pretty()
+db.employee.find({$and:[{emp_id:103},{name:"Maxxy"}]}).pretty()
+
+db.employee.find().sort({emp_id:1})
+db.employee.find().sort({emp_id:-1})
+
+db.employee.save({emp_id:105, name:"Sia", job:"Clerk", salary:250000})
+
+db.employee.find().pretty()
+
+****************************************************************************************************************************************************
+
+PRACTICAL 10
+Design and Develop MongoDB Queries using aggregation and indexing with suitable example
+using MongoDB.
+use ass10
+
+db.createCollection("tutorial1")
+
+db.tutorial1.insert({title:"mongodb overview",description:"mongodb is nosql database",byUser:"tutorialpoint",url:"http://www.tuto.com",likes:100})
+db.tutorial1.insert({title:"NoSQL overview",description:"NoSQL is very fast",byUser:"tutorialpoint",url:"http://www.tutorialpoint.com",likes:100})
+db.tutorial1.insert({title:"Neo4j overview",description:"Neo4j is SQL database",byUser:"Neo4j",url:"http://www.neo4j.com",likes:130})
+db.tutorial1.insert({title:"FB overview",description:"FB is SQL database",byUser:"FB",url:"http://www.facebook.com",likes:60})
+
+db.tutorial1.find().pretty()
+
+db.tutorial1.aggregate([{$group:{_id:"$byUser",numTutorial:{$sum:1}}}])
+
+db.createCollection("sales")
+
+db.sales.insert({_id:1,item:"laptop",price:20000,quantity:7})
+db.sales.insert({_id:2,item:"mouse",price:30000,quantity:6})
+db.sales.insert({_id:3,item:"laptop",price:40000,quantity:8})
+db.sales.insert({_id:4,item:"keyboard",price:50000,quantity:3})
+db.sales.insert({_id:5,item:"mouse",price:60000,quantity:9})
+
+db.sales.find().pretty()
+
+db.sales.aggregate([{$group:{_id:"$item",total:{$sum:1}}}])
+db.sales.aggregate([{$group:{_id:"$item",minQuantity:{$min:"$quantity"}}}])
+db.sales.aggregate([{$group:{_id:"$item",maxTotalAmount:{$max:{$multiply:["$price","$quantity"]}},maxQuantity:{$max:"$quantity"}}}])
+db.sales.aggregate([{$group:{_id:"$item",avgQuantity:{$avg:"$quantity"}}}])
+db.sales.aggregate([{$group:{_id:"$item",LastQuantity:{$last:"$quantity"}}}])
+db.sales.aggregate([{$group:{_id:"$item",pushQuantity:{$push:"$quantity"}}}])
+
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",total:{$sum:1}}}])
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",minQuantity:{$min:"$quantity"}}}])
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",avgQuantity:{$avg:"$quantity"}}}])
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",firstQuantity:{$first:"$quantity"}}}])
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",lastQuantity:{$last:"$quantity"}}}])
+db.sales.aggregate([{$sort:{_id:1}},{$group:{_id:"$item",pushQuantity:{$push:"$quantity"}}}])
+
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",totalQuantity:{$sum:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",minQuantity:{$min:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",maxQuantity:{$max:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",firstQuantity:{$first:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",lastQuantity:{$last:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",avgQuantity:{$avg:"$quantity"}}}])
+db.sales.aggregate([{$skip:1},{$group:{_id:"$item",pushQuantity:{$push:"$quantity"}}}])
+
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",totalQuantity:{$sum:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",maxQuantity:{$max:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",minQuantity:{$min:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",avgQuantity:{$avg:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",firstQuantity:{$first:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",lastQuantity:{$last:"$quantity"}}}])
+db.sales.aggregate([{$limit:2},{$group:{_id:"$item",pushQuantity:{$push:"$quantity"}}}])
+
+db.sales.ensureIndex({item:1})
+db.sales.getIndexes()
+
+db.sales.ensureIndex({item:1,price:-1})
+db.sales.getIndexes()
+
+db.sales.ensureIndex({item:1,price:1})
+db.sales.getIndexes()
+
+db.sales.dropIndex({item:1,price:1})
+db.sales.getIndexes()
+
+****************************************************************************************************************************************************
+
+PRACTICAL 11
+Implement Map reduces operation with suitable example using MongoDB.
+use db
+
+db.createCollection("order")
+
+db.order.insert({id:1, amount:200, status:'A'})
+db.order.insert({id:1, amount:500, status:'A'})
+db.order.insert({id:2, amount:800, status:'A'})
+db.order.insert({id:4, amount:800, status:'A'})
+db.order.insert({id:4, amount:800, status:'D'})
+
+db.order.find().pretty()
+
+// Step 1: Define map function
+var mapFunction = function() {
+    emit(this.id, this.amount);
+};
+
+// Step 2: Define reduce function
+var reduceFunction = function(key, values) {
+    return Array.sum(values);
+};
+
+// Step 3: Execute MapReduce
+db.order.mapReduce(
+    mapFunction,
+    reduceFunction,
+    {
+        query: {status: 'A'},
+        out: 'order_totals'
+    }
+)
+
+// Step 4: View result
+db.order_totals.find().pretty()
+
+****************************************************************************************************************************************************
+
+
+
